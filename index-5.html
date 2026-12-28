@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mama's Tadka — Heirloom Aam Ka Achaar & 3D Tasting Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Decorative Botanical & Spice Corner Accents -->
+  <svg class="decor-top-right" viewBox="0 0 320 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M310 10C230 25 170 85 150 155C220 140 285 80 310 10Z" fill="#2E5A27" fill-opacity="0.88"/>
+    <path d="M310 10C250 60 205 105 150 155" stroke="#1E3F1A" stroke-width="3" stroke-linecap="round"/>
+    <path d="M295 140C255 155 215 190 195 235C235 225 275 190 295 140Z" fill="#C84B31"/>
+    <circle cx="130" cy="195" r="5" fill="#D97706"/>
+    <circle cx="152" cy="212" r="4" fill="#B45309"/>
+    <circle cx="115" cy="218" r="4.5" fill="#E6A100"/>
+    <circle cx="168" cy="192" r="3.5" fill="#92400E"/>
+    <circle cx="142" cy="232" r="5" fill="#D97706"/>
+  </svg>
+
+  <svg class="decor-bottom-left" viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M15 205C85 190 135 135 150 75C85 90 35 145 15 205Z" fill="#3F6212" fill-opacity="0.85"/>
+    <circle cx="165" cy="175" r="5.5" fill="#D97706"/>
+    <circle cx="188" cy="190" r="4" fill="#B45309"/>
+    <circle cx="148" cy="198" r="5" fill="#E6A100"/>
+    <circle cx="205" cy="172" r="4.5" fill="#92400E"/>
+  </svg>
+
+  <!-- Navigation Header -->
+  <nav>
+    <div class="logo">
+      MAMA'S TADKA
+      <span class="phase-pill">Aam Edition</span>
+    </div>
+    <div class="nav-links">
+      <a href="#story">Our Story</a>
+      <a href="#story">The Sun-Cured Process</a>
+      <a href="#story">The Mangoes</a>
+      <a href="#order-card">Batch Reserve</a>
+    </div>
+    <div class="nav-actions">
+      <a href="#order-card" class="btn-pill btn-dark" id="nav-cart-btn">Cart (1)</a>
+      <a href="#game-card" class="btn-pill btn-gold">Play 3D Mini-Game</a>
+    </div>
+  </nav>
+
+  <!-- 3-Column Editorial Hero Layout -->
+  <main class="editorial-grid">
+    <!-- Left Card: Product Selector & Bundle Pricing -->
+    <section class="card product-card" id="order-card">
+      <div class="badge-row">
+        <span class="badge-tag">100% Sun-Cured</span>
+        <span class="badge-tag gold">Small Batch Reserves</span>
+      </div>
+
+      <h1>Heirloom Aam Ka Achaar</h1>
+      <div class="brand-sub">MAMA'S TADKA • PHASE 01</div>
+
+      <label class="field-label">Select Flavor:</label>
+      <div class="flavor-pills">
+        <button class="flavor-btn active" onclick="changeFlavor('Khatta Meetha Aam', '#C84B31', '#E6A100', 'Medium Tangy • Jaggery & Kashmiri Chili', this)">Khatta Meetha Aam</button>
+        <button class="flavor-btn" onclick="changeFlavor('Banarasi Masala', '#8B261D', '#F59E0B', 'Bold & Spicy • Roasted Kalonji & Saunf', this)">Banarasi Masala</button>
+        <button class="flavor-btn" onclick="changeFlavor('Heeng Kairi', '#B45309', '#FDE047', 'Aromatic • Pure Hathras Asafoetida', this)">Heeng Kairi</button>
+        <button class="flavor-btn" onclick="changeFlavor('Methi Kairi Reserve', '#3F6212', '#EAB308', 'Zesty & Crisp • Sun-Cured Fenugreek', this)">Methi Kairi Reserve</button>
+      </div>
+
+      <div class="flavor-note-bar">
+        <span>Taste Note:</span>
+        <strong id="flavor-note-text">Medium Tangy • Jaggery & Kashmiri Chili</strong>
+      </div>
+
+      <div class="price-qty-row">
+        <div class="price-big">₹249</div>
+        <div class="qty-control">
+          <span>Quantity:</span>
+          <button type="button" class="qty-btn" onclick="adjustQty(-1)">−</button>
+          <span id="qty-num">1</span>
+          <button type="button" class="qty-btn" onclick="adjustQty(1)">+</button>
+        </div>
+      </div>
+
+      <div class="rules-box">
+        <div>⚡ <b>5% Off One Jar</b> when buying 2+ jars</div>
+        <div>🎁 <b>1 Small Tasting Jar FREE</b> on buying 5+ jars</div>
+        <div>🎮 <b>₹0.10 Daily Discount</b> from 3D Mini-Game (1 win/day)</div>
+      </div>
+
+      <div class="applied-offers" id="applied-offers"></div>
+
+      <button type="button" class="cta-reserve" id="reserve-cta" onclick="reserveOrder()">Reserve Batch 01 — ₹249.00</button>
+    </section>
+
+    <!-- Center Column: Interactive 3D Glass Achaar Jar -->
+    <section class="jar-showcase">
+      <div id="jar-3d-stage"></div>
+      <div class="inspect-hint">
+        <span>↻</span> Drag to inspect 400g glass jar 360°
+      </div>
+    </section>
+
+    <!-- Right Card: Embedded 3D Catch-The-Tadka Mini-Game -->
+    <section class="card game-card" id="game-card">
+      <div class="game-header">
+        <span class="game-heading">CATCH THE TADKA SPICE</span>
+      </div>
+      <div class="game-stats">
+        <span>Score: <strong id="score-val">0</strong>/10</span>
+        <span>Lives: <strong id="lives-val">❤️❤️❤️</strong></span>
+      </div>
+      <div class="reward-strip">Win ₹0.10 Daily Discount!</div>
+
+      <div id="game-3d-stage">
+        <div class="game-start-overlay" id="game-overlay">
+          <p id="game-status-text">Move the brass bowl to catch <b>10 raw mango slices & red chilies</b>. Avoid burnt pieces! (1 win per day)</p>
+          <div class="coupon-tag" id="coupon-tag" style="display:none;">TADKA10P-XXXX</div>
+          <button type="button" class="btn-pill btn-gold" id="play-btn" onclick="startTadkaGame()">Start 3D Game</button>
+        </div>
+      </div>
+
+      <div class="game-caption">Catch 10 items for 10 Paise Off (1 Win Per Day)</div>
+    </section>
+  </main>
+
+  <!-- Brand Story & Roadmap Strip -->
+  <section class="info-grid" id="story">
+    <article class="info-tile">
+      <h3>21 Days Under The Sun</h3>
+      <p>Hand-cut raw green mangoes matured in crystal-clear glass barnis with cold-pressed kachi ghani mustard oil, roasted fenugreek, and kalonji—zero artificial preservatives.</p>
+    </article>
+    <article class="info-tile">
+      <h3>Why Only Aam Right Now?</h3>
+      <p>Phase 01 focuses exclusively on perfecting four heirloom mango recipes. Once perfected, Batch 02 will extend into Hari Mirch, Lehsun Tadka, and Kathal Achaar.</p>
+    </article>
+    <article class="info-tile">
+      <h3>Reusable Glass Barni</h3>
+      <p>Every 400g jar is packed in thick fluted glass with a brushed gold twist-off lid—never plastic—keeping spices crisp, vibrant, and aromatic.</p>
+    </article>
+  </section>
+
+  <!-- Three.js & OrbitControls (Full Working CDN Paths) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
