@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mama's Tadka — Sun-Cured Aam Ka Achaar & 3D Tasting Game</title>
+  <style>
+    :root {
+      color-scheme: light only;
+      --bg: #FBF7F0;
+      --card: rgba(251, 247, 240, 0.92);
+      --text: #1C110A;
+      --accent: #C84B31;
+      --gold: #E6A100;
+      --green: #2E5A27;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: radial-gradient(circle at 75% 30%, #FFF1D6 0%, #FBF7F0 55%, #F2E4CE 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    #canvas-container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 1;
+      pointer-events: auto;
+    }
+    nav {
+      position: fixed;
+      top: 0; width: 100%;
+      padding: 1.05rem 3.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 20;
+      background: rgba(251, 247, 240, 0.82);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(28, 17, 10, 0.08);
+    }
+    .logo {
+      font-family: Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--accent);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .logo span {
+      font-size: 0.7rem;
+      background: var(--gold);
+      color: var(--text);
+      padding: 0.22rem 0.6rem;
+      border-radius: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+    }
+    .nav-actions { display: flex; gap: 0.65rem; align-items: center; }
+    .nav-btn {
+      background: var(--text);
+      color: var(--bg);
+      padding: 0.65rem 1.3rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.85rem;
+      border: none;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+    .nav-btn:hover { background: var(--accent); transform: translateY(-1px); }
+    .nav-btn.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1.5px solid var(--text);
+    }
+    .nav-btn.secondary:hover { background: var(--gold); border-color: var(--gold); color: var(--text); }
+
+    section {
+      position: relative;
+      z-index: 5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 5.5rem 7% 3.5rem;
+      pointer-events: none;
+    }
+    .content-box {
+      max-width: 510px;
+      pointer-events: auto;
+      background: var(--card);
+      padding: 2.2rem;
+      border-radius: 24px;
+      border: 1px solid rgba(28, 17, 10, 0.12);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 24px 48px rgba(28, 17, 10, 0.08);
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.55rem;
+    }
+    h1, h2 {
+      font-family: Georgia, serif;
+      font-size: 2.85rem;
+      line-height: 1.1;
+      margin-bottom: 0.85rem;
+    }
+    p {
+      font-size: 0.98rem;
+      line-height: 1.6;
+      opacity: 0.88;
+      margin-bottom: 1.2rem;
+    }
+    .flavor-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.1rem;
+    }
+    .flavor-btn {
+      padding: 0.52rem 1rem;
+      border: 1.5px solid rgba(28, 17, 10, 0.25);
+      background: rgba(255,255,255,0.75);
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.8rem;
+      transition: 0.25s;
+    }
+    .flavor-btn.active, .flavor-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .spice-meter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.7rem 1rem;
+      background: rgba(230, 161, 0, 0.16);
+      border-radius: 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .right-align { justify-content: flex-end; }
+    .center-align { justify-content: center; text-align: center; }
+
+    /* 3D Game Section */
+    .game-card {
+      max-width: 680px;
+      width: 100%;
+      pointer-events: auto;
+      background: rgba(251, 247, 240, 0.96);
+      padding: 1.9rem;
+      border-radius: 28px;
+      border: 1.5px solid rgba(200, 75, 49, 0.28);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 28px 60px rgba(28, 17, 10, 0.14);
+    }
+    #game-stage {
+      position: relative;
+      width: 100%;
+      height: 350px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #3E1F10 0%, #1C110A 100%);
+      margin: 0.9rem 0;
+      border: 2px solid var(--gold);
+      touch-action: none;
+    }
+    .game-hud {
+      position: absolute;
+      top: 12px; left: 12px; right: 12px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .hud-pill {
+      background: rgba(28, 17, 10, 0.85);
+      color: #FBF7F0;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid rgba(230, 161, 0, 0.5);
+    }
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(28, 17, 10, 0.86);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.4rem;
+      color: #FBF7F0;
+      z-index: 5;
+      text-align: center;
+    }
+    .game-overlay h3 {
+      font-family: Georgia, serif;
+      font-size: 1.65rem;
+      color: var(--gold);
+      margin-bottom: 0.45rem;
+    }
+    .coupon-box {
+      background: #FBF7F0;
+      color: var(--text);
+      padding: 0.6rem 1.1rem;
+      border-radius: 12px;
+      border: 2px dashed var(--accent);
+      font-family: monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0.65rem 0;
+      user-select: all;
+    }
+
+    /* Bundle & Calculator UI */
+    .offer-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .offer-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      border-radius: 10px;
+      background: rgba(200, 75, 49, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(200, 75, 49, 0.25);
+    }
+    .qty-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      padding: 0.75rem 1rem;
+      border-radius: 16px;
+      border: 1.5px solid rgba(28, 17, 10, 0.12);
+      margin-bottom: 1rem;
+    }
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--text);
+      background: var(--bg);
+      font-weight: 800;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .breakdown-box {
+      background: rgba(230, 161, 0, 0.12);
+      border-radius: 16px;
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.1rem;
+      font-size: 0.86rem;
+    }
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.35rem;
+    }
+    .breakdown-row.bonus { color: var(--green); font-weight: 700; }
+    .breakdown-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-top: 1px solid rgba(28, 17, 10, 0.15);
+      padding-top: 0.55rem;
+      margin-top: 0.45rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+    .price-now {
+      font-family: Georgia, serif;
+      font-size: 1.85rem;
+      color: var(--accent);
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 0.85rem 1.1rem; }
+      .logo { font-size: 1.1rem; }
+      .logo span { display: none; }
+      .nav-btn { padding: 0.55rem 0.95rem; font-size: 0.78rem; }
+      section { padding: 4.8rem 4% 2.2rem; align-items: flex-end; }
+      .content-box { padding: 1.5rem; }
+      h1, h2 { font-size: 2.05rem; }
+      #game-stage { height: 295px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">Mama's Tadka <span>Aam Edition</span></div>
+    <div class="nav-actions">
+      <a href="#game-sec" class="nav-btn secondary">Win ₹0.10 Off</a>
+      <a href="#order" class="nav-btn" id="nav-price-btn">Jar — ₹249.00</a>
+    </div>
+  </nav>
+
+  <!-- Main 3D Glass Achaar Jar Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Section 1: Hero & Aam Varieties -->
+  <section id="sec-1">
+    <div class="content-box">
+      <span class="eyebrow">Small-Batch Mango Craft • Phase 01</span>
+      <h1>Heirloom Aam.<br><i>In Glass Jars.</i></h1>
+      <p>Drag to rotate our 3D fluted glass jar in 360°. Launching exclusively with four sun-cured <b>Aam Ka Achaar</b> varieties—extending to more flavors in future batches.</p>
+      <div class="flavor-switcher">
+        <button class="flavor-btn active" onclick="setAamFlavor('Khatta Meetha Aam', '#C84B31', '#E6A100', 'Medium Tangy • Jaggery & Chili', this)">Khatta Meetha Aam</button>
+        <button class="flavor-btn" onclick="setAamFlavor('Banarasi Masala Aam', '#8B261D', '#F59E0B', 'Bold & Spicy • Kalonji & Saunf', this)">Banarasi Masala</button>
+        <button class="flavor-btn" onclick="setAamFlavor('Heeng Kairi Special', '#B45309', '#FDE047', 'Aromatic • Strong Asafoetida', this)">Heeng Kairi</button>
+        <button class="flavor-btn" onclick="setAamFlavor('Methi Kairi Reserve', '#3F6212', '#EAB308', 'Light & Zesty • Sun-Roasted', this)">Methi Kairi</button>
+      </div>
+      <div class="spice-meter">
+        <span>Flavor Profile:</span>
+        <span id="flavor-note" style="color: var(--accent);">Medium Tangy • Jaggery & Chili</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Sun-Curing Craft -->
+  <section id="sec-2" class="right-align">
+    <div class="content-box">
+      <span class="eyebrow">Pure Kachi Ghani Mustard Oil</span>
+      <h2>21 Days Under<br>The Indian Sun.</h2>
+      <p>Hand-cut raw green mangoes cured in heavy-duty glass barnis—never plastic—so golden mustard oil, roasted fenugreek, and red chilies mature naturally without synthetic preservatives.</p>
+    </div>
+  </section>
+
+  <!-- Section 3: 3D Achaar Catch Game (Win ₹0.10 Discount Once a Day) -->
+  <section id="game-sec" class="center-align">
+    <div class="game-card">
+      <span class="eyebrow">Daily 3D Mini-Game • 1 Win Per Day</span>
+      <h2>Catch The Tadka Spice!</h2>
+      <p style="margin-bottom:0.45rem;">Move the 3D <b>Mama's Tadka</b> glass jar (drag or ← → keys) to catch <b>10 falling raw mangoes & chilies</b> in 20 seconds. Win an instant <b>₹0.10 (10 Paise) Discount</b> (limit: 1 win per person per day).</p>
+
+      <div id="game-stage">
+        <div class="game-hud">
+          <div class="hud-pill">Caught: <span id="hud-score">0</span> / 10</div>
+          <div class="hud-pill">Time: <span id="hud-time">20</span>s</div>
+        </div>
+        <div class="game-overlay" id="game-overlay">
+          <h3 id="overlay-title">Ready to Fill the Barni?</h3>
+          <p id="overlay-desc" style="max-width:420px; margin-bottom:0.9rem; font-size:0.9rem;">Catch 10 raw mangoes & red chilies. Avoid burnt charcoal pieces (-2 points)!</p>
+          <div id="coupon-area" style="display:none;">
+            <div class="coupon-box" id="coupon-code">TADKA10P-XXXX</div>
+            <p style="font-size:0.78rem; opacity:0.88; margin-bottom:0.5rem;">₹0.10 daily discount automatically applied to your order below!</p>
+          </div>
+          <button class="nav-btn" id="start-game-btn" style="background:var(--gold); color:var(--text);" onclick="startAchaarGame()">Start 3D Game</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Order & Bundle Offers -->
+  <section id="sec-4">
+    <div class="content-box" id="order">
+      <span class="eyebrow">Signature 400g Glass Jar • ₹249 Each</span>
+      <h2 id="order-title">Khatta Meetha Aam</h2>
+
+      <div class="offer-pills">
+        <span class="offer-pill">Buy 2+ Jars: 5% Off 1 Jar (₹12.45 Off)</span>
+        <span class="offer-pill">Buy 5+ Jars: +1 Small Tasting Jar FREE!</span>
+      </div>
+
+      <div class="qty-bar">
+        <span style="font-weight:700;">Select Jars (400g):</span>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQty(-1)">−</button>
+          <span id="jar-qty" style="font-weight:800; font-size:1.15rem; min-width:22px; text-align:center;">1</span>
+          <button class="qty-btn" onclick="updateQty(1)">+</button>
+        </div>
+      </div>
+
+      <div class="breakdown-box">
+        <div class="breakdown-row">
+          <span>Subtotal (<span id="sum-qty">1</span> × ₹249.00)</span>
+          <span id="sum-sub">₹249.00</span>
+        </div>
+        <div class="breakdown-row bonus" id="row-bundle" style="display:none;">
+          <span>Bundle Offer (5% Off 1 Achaar Price)</span>
+          <span>− ₹12.45</span>
+        </div>
+        <div class="breakdown-row bonus" id="row-game" style="display:none;">
+          <span>3D Game Daily Win (10 Paise Off)</span>
+          <span>− ₹0.10</span>
+        </div>
+        <div class="breakdown-row bonus" id="row-freebie" style="display:none;">
+          <span>5-Jar Bonus Gift</span>
+          <span>+1 Small Achaar Jar FREE!</span>
+        </div>
+        <div class="breakdown-total">
+          <span>Total Payable</span>
+          <span class="price-now" id="final-price">₹249.00</span>
+        </div>
+      </div>
+
+      <p style="font-size:0.86rem; margin-bottom:1rem;"><i>Extending soon in Batch 02: Hari Mirch, Lehsun & Kathal Achaar.</i></p>
+      <button class="nav-btn" style="width:100%;" onclick="confirmPreOrder()">Reserve Mama's Tadka Order</button>
+    </div>
+  </section>
+
+  <script>
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src; s.onload = resolve; s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    async function bootAll() {
+      await loadScript('https://cdnjs.' + 'cloudflare.com/ajax/libs/three.js/r128/three.min.js');
+      await loadScript('https://cdn.' + 'jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
+      await loadScript('https://cdnjs.' + 'cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js');
+      await loadScript('https://cdnjs.' + 'cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js');
+      initMainJarScene();
+      initMiniGame3D();
+      recalculateTotal();
+    }
+
+    // PRICING, BUNDLE & DAILY GAME DISCOUNT LOGIC
+    const UNIT_PRICE = 249.00;
+    let currentQty = 1;
+    let hasDailyGameDiscount = false;
+
+    function getTodayKey() {
+      const d = new Date();
+      return `mamas_tadka_10p_${d.getFullYear()}_${d.getMonth() + 1}_${d.getDate()}`;
+    }
+
+    function recalculateTotal() {
+      const subtotal = currentQty * UNIT_PRICE;
+      // 5% of ONE achaar price (249 * 0.05 = 12.45) when purchasing 2 or more
+      const bundleDiscount = currentQty >= 2 ? Number((UNIT_PRICE * 0.05).toFixed(2)) : 0;
+      const gameDiscount = hasDailyGameDiscount ? 0.10 : 0;
+      const freeSmallJars = Math.floor(currentQty / 5);
+      const finalPayable = Math.max(0, subtotal - bundleDiscount - gameDiscount);
+
+      document.getElementById('jar-qty').innerText = currentQty;
+      document.getElementById('sum-qty').innerText = currentQty;
+      document.getElementById('sum-sub').innerText = `₹${subtotal.toFixed(2)}`;
+
+      document.getElementById('row-bundle').style.display = bundleDiscount > 0 ? 'flex' : 'none';
+      document.getElementById('row-game').style.display = gameDiscount > 0 ? 'flex' : 'none';
+
+      const freeRow = document.getElementById('row-freebie');
+      if (freeSmallJars > 0) {
+        freeRow.style.display = 'flex';
+        freeRow.children[1].innerText = `+${freeSmallJars} Small Achaar Jar${freeSmallJars > 1 ? 's' : ''} FREE!`;
+      } else {
+        freeRow.style.display = 'none';
+      }
+
+      document.getElementById('final-price').innerText = `₹${finalPayable.toFixed(2)}`;
+      document.getElementById('nav-price-btn').innerText = `${currentQty} Jar${currentQty > 1 ? 's' : ''} — ₹${finalPayable.toFixed(2)}`;
+    }
+
+    window.updateQty = function(delta) {
+      currentQty = Math.max(1, Math.min(20, currentQty + delta));
+      recalculateTotal();
+    };
+
+    window.confirmPreOrder = function() {
+      const flavor = document.getElementById('order-title').innerText;
+      const total = document.getElementById('final-price').innerText;
+      const freeSmallJars = Math.floor(currentQty / 5);
+      const bonusMsg = freeSmallJars > 0 ? ` + ${freeSmallJars} FREE Small Achaar Jar!` : '';
+      alert(`Pre-Booking Saved!
+Flavor: ${flavor}
+Quantity: ${currentQty} × 400g Glass Jar${bonusMsg}
+Total Payable: ${total}`);
+    };
+
+    // PART 1: REALISTIC 3D GLASS ACHAAR JAR
+    let labelMesh, pickleFillMat, oilLayerMat, jarGroup, spiceCloud;
+
+    function buildJarLabelTexture(flavorTitle, primaryHex, accentHex) {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 512;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#FBF7F0';
+      ctx.fillRect(0, 0, 1024, 512);
+
+      ctx.fillStyle = primaryHex;
+      ctx.fillRect(0, 0, 1024, 52);
+      ctx.fillRect(0, 460, 1024, 52);
+
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(36, 72, 952, 368);
+
+      ctx.fillStyle = primaryHex;
+      ctx.font = 'bold 58px Georgia';
+      ctx.textAlign = 'center';
+      ctx.fillText("MAMA'S TADKA", 512, 175);
+
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(312, 205);
+      ctx.lineTo(712, 205);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1C110A';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.fillText(flavorTitle.toUpperCase(), 512, 275);
+
+      ctx.fillStyle = primaryHex;
+      ctx.font = '600 24px sans-serif';
+      ctx.fillText('SUN-CURED RAW MANGO • KACHI GHANI MUSTARD OIL • 400G', 512, 340);
+
+      // Veg Symbol
+      ctx.strokeStyle = '#2E5A27';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(492, 372, 40, 40);
+      ctx.fillStyle = '#2E5A27';
+      ctx.beginPath();
+      ctx.arc(512, 392, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function createAchaarJarMesh(scaleFactor = 1) {
+      const group = new THREE.Group();
+
+      const points = [
+        new THREE.Vector2(0.0, -1.65),
+        new THREE.Vector2(0.95, -1.65),
+        new THREE.Vector2(1.12, -1.45),
+        new THREE.Vector2(1.15, 0.85),
+        new THREE.Vector2(0.92, 1.18),
+        new THREE.Vector2(0.88, 1.48),
+        new THREE.Vector2(0.94, 1.52)
+      ];
+      const glassGeo = new THREE.LatheGeometry(points, 48);
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.34,
+        roughness: 0.08,
+        metalness: 0.05,
+        reflectivity: 0.95,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.06,
+        side: THREE.DoubleSide
+      });
+      const glassBottle = new THREE.Mesh(glassGeo, glassMat);
+      group.add(glassBottle);
+
+      const fillGeo = new THREE.CylinderGeometry(1.03, 1.01, 2.25, 36);
+      pickleFillMat = new THREE.MeshStandardMaterial({
+        color: 0x9E2A1C,
+        roughness: 0.65,
+        metalness: 0.05
+      });
+      const pickleFill = new THREE.Mesh(fillGeo, pickleFillMat);
+      pickleFill.position.y = -0.35;
+      group.add(pickleFill);
+
+      const chunkGeo = new THREE.DodecahedronGeometry(0.24, 1);
+      const mangoMat = new THREE.MeshStandardMaterial({ color: 0xD97706, roughness: 0.5 });
+      const masalaMat = new THREE.MeshStandardMaterial({ color: 0x451A03, roughness: 0.8 });
+
+      for (let i = 0; i < 28; i++) {
+        const angle = (i / 28) * Math.PI * 6;
+        const yPos = -1.3 + (i / 28) * 2.0;
+        const radius = 0.78 + (i % 3) * 0.06;
+        const chunk = new THREE.Mesh(chunkGeo, i % 3 === 0 ? masalaMat : mangoMat);
+        chunk.position.set(Math.cos(angle) * radius, yPos, Math.sin(angle) * radius);
+        chunk.rotation.set(i, i * 0.7, i * 0.3);
+        chunk.scale.set(1.1, 0.75, 0.9);
+        group.add(chunk);
+      }
+
+      const oilGeo = new THREE.CylinderGeometry(1.04, 1.04, 0.24, 36);
+      oilLayerMat = new THREE.MeshPhysicalMaterial({
+        color: 0xE6A100,
+        transparent: true,
+        opacity: 0.82,
+        roughness: 0.1,
+        clearcoat: 1.0
+      });
+      const oilLayer = new THREE.Mesh(oilGeo, oilLayerMat);
+      oilLayer.position.y = 0.88;
+      group.add(oilLayer);
+
+      const labelGeo = new THREE.CylinderGeometry(1.162, 1.162, 1.45, 48, 1, true, -Math.PI * 0.42, Math.PI * 0.84);
+      const labelMat = new THREE.MeshStandardMaterial({
+        map: buildJarLabelTexture('Khatta Meetha Aam', '#C84B31', '#E6A100'),
+        roughness: 0.45
+      });
+      labelMesh = new THREE.Mesh(labelGeo, labelMat);
+      labelMesh.position.y = -0.25;
+      group.add(labelMesh);
+
+      const lidGeo = new THREE.CylinderGeometry(0.96, 0.96, 0.32, 48);
+      const lidMat = new THREE.MeshStandardMaterial({
+        color: 0xE6A100,
+        roughness: 0.22,
+        metalness: 0.85
+      });
+      const lid = new THREE.Mesh(lidGeo, lidMat);
+      lid.position.y = 1.56;
+      group.add(lid);
+
+      const collarGeo = new THREE.CylinderGeometry(0.92, 0.92, 0.12, 48);
+      const collarMat = new THREE.MeshStandardMaterial({ color: 0xC84B31, roughness: 0.4 });
+      const collar = new THREE.Mesh(collarGeo, collarMat);
+      collar.position.y = 1.38;
+      group.add(collar);
+
+      group.scale.set(scaleFactor, scaleFactor, scaleFactor);
+      return group;
+    }
+
+    function initMainJarScene() {
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 0.6, 6.8);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+
+      const keyLight = new THREE.DirectionalLight(0xFFF6E5, 1.4);
+      keyLight.position.set(5, 8, 6);
+      scene.add(keyLight);
+
+      const warmRim = new THREE.PointLight(0xE6A100, 1.8, 12);
+      warmRim.position.set(-4, 2, 4);
+      scene.add(warmRim);
+
+      jarGroup = createAchaarJarMesh(1.05);
+      jarGroup.position.set(window.innerWidth > 768 ? 1.65 : 0, 0.3, 0);
+      scene.add(jarGroup);
+
+      const pGeo = new THREE.BufferGeometry();
+      const pCount = 90;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount * 3; i++) pPos[i] = (Math.random() - 0.5) * 11;
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0xC84B31, size: 0.075 });
+      spiceCloud = new THREE.Points(pGeo, pMat);
+      scene.add(spiceCloud);
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.enableZoom = false;
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      if (window.innerWidth > 768) {
+        gsap.to(jarGroup.position, {
+          x: -1.7,
+          scrollTrigger: { trigger: "#sec-2", start: "top bottom", end: "top top", scrub: 1 }
+        });
+        gsap.to(jarGroup.position, {
+          x: 0,
+          scrollTrigger: { trigger: "#game-sec", start: "top bottom", end: "top top", scrub: 1 }
+        });
+        gsap.to(jarGroup.position, {
+          x: 1.65,
+          scrollTrigger: { trigger: "#sec-4", start: "top bottom", end: "top top", scrub: 1 }
+        });
+      }
+
+      gsap.to(jarGroup.rotation, {
+        y: Math.PI * 2,
+        scrollTrigger: { trigger: "#sec-2", start: "top bottom", end: "top top", scrub: 1 }
+      });
+      gsap.to(jarGroup.rotation, {
+        y: Math.PI * 4,
+        scrollTrigger: { trigger: "#sec-4", start: "top bottom", end: "top top", scrub: 1 }
+      });
+
+      window.setAamFlavor = function(title, primary, accent, note, btn) {
+        document.querySelectorAll('.flavor-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('flavor-note').innerText = note;
+        document.getElementById('order-title').innerText = title;
+
+        labelMesh.material.map = buildJarLabelTexture(title, primary, accent);
+        labelMesh.material.needsUpdate = true;
+        pickleFillMat.color.set(primary);
+        spiceCloud.material.color.set(primary);
+
+        gsap.fromTo(jarGroup.scale, { x: 0.92, y: 0.92, z: 0.92 }, { x: 1.05, y: 1.05, z: 1.05, duration: 0.45, ease: "back.out(1.8)" });
+      };
+
+      const clock = new THREE.Clock();
+      function renderLoop() {
+        requestAnimationFrame(renderLoop);
+        const t = clock.getElapsedTime();
+        jarGroup.position.y = (window.innerWidth > 768 ? 0 : 0.65) + Math.sin(t * 1.8) * 0.12;
+        jarGroup.rotation.y += 0.003;
+        spiceCloud.rotation.y = t * 0.06;
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      renderLoop();
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    // PART 2: 3D ACHAAR CATCH MINI-GAME (ONCE/DAY ₹0.10 WIN)
+    let gameScene, gameCamera, gameRenderer, playerJar, fallingItems = [];
+    let gameRunning = false, score = 0, timeLeft = 20, gameTimer, spawnTimer, targetX = 0;
+
+    function unlockTenPaiseDiscount(code) {
+      hasDailyGameDiscount = true;
+      document.getElementById('coupon-area').style.display = 'block';
+      document.getElementById('coupon-code').innerText = code;
+      recalculateTotal();
+    }
+
+    function checkDailyWinLock() {
+      const savedCode = localStorage.getItem(getTodayKey());
+      if (savedCode) {
+        document.getElementById('overlay-title').innerText = "Today's ₹0.10 Reward Claimed!";
+        document.getElementById('overlay-desc').innerText = "You already won your daily ₹0.10 (10 Paise) discount today. Come back tomorrow to play again!";
+        document.getElementById('start-game-btn').style.display = 'none';
+        unlockTenPaiseDiscount(savedCode);
+      }
+    }
+
+    function initMiniGame3D() {
+      const stage = document.getElementById('game-stage');
+      gameScene = new THREE.Scene();
+      gameCamera = new THREE.PerspectiveCamera(45, stage.clientWidth / stage.clientHeight, 0.1, 100);
+      gameCamera.position.set(0, 1.2, 8);
+
+      gameRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      gameRenderer.setSize(stage.clientWidth, stage.clientHeight);
+      gameRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      stage.appendChild(gameRenderer.domElement);
+
+      gameScene.add(new THREE.AmbientLight(0xffffff, 1.0));
+      const gLight = new THREE.DirectionalLight(0xFFF3D6, 1.4);
+      gLight.position.set(4, 8, 5);
+      gameScene.add(gLight);
+
+      playerJar = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.85, 0.78, 1.3, 28, 1, true),
+        new THREE.MeshPhysicalMaterial({ color: 0xFFFBF0, transparent: true, opacity: 0.45, roughness: 0.1, side: THREE.DoubleSide })
+      );
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.78, 0.78, 0.12, 28),
+        new THREE.MeshStandardMaterial({ color: 0xC84B31 })
+      );
+      base.position.y = -0.62;
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.85, 0.06, 12, 32),
+        new THREE.MeshStandardMaterial({ color: 0xE6A100, metalness: 0.8, roughness: 0.2 })
+      );
+      rim.rotation.x = Math.PI / 2;
+      rim.position.y = 0.65;
+      playerJar.add(body, base, rim);
+      playerJar.position.set(0, -1.8, 0);
+      gameScene.add(playerJar);
+
+      function handleMove(clientX) {
+        if (!gameRunning) return;
+        const rect = stage.getBoundingClientRect();
+        const norm = ((clientX - rect.left) / rect.width) * 2 - 1;
+        targetX = Math.max(-3.6, Math.min(3.6, norm * 4.2));
+      }
+      stage.addEventListener('mousemove', e => handleMove(e.clientX));
+      stage.addEventListener('touchmove', e => {
+        if (e.touches.length) handleMove(e.touches[0].clientX);
+      }, { passive: true });
+
+      window.addEventListener('keydown', e => {
+        if (!gameRunning) return;
+        if (e.key === 'ArrowLeft') targetX = Math.max(-3.6, targetX - 0.65);
+        if (e.key === 'ArrowRight') targetX = Math.min(3.6, targetX + 0.65);
+      });
+
+      checkDailyWinLock();
+
+      function animateGame() {
+        requestAnimationFrame(animateGame);
+        playerJar.position.x += (targetX - playerJar.position.x) * 0.22;
+
+        if (gameRunning) {
+          for (let i = fallingItems.length - 1; i >= 0; i--) {
+            const item = fallingItems[i];
+            item.mesh.position.y -= item.speed;
+            item.mesh.rotation.x += 0.05;
+            item.mesh.rotation.z += 0.04;
+
+            if (Math.abs(item.mesh.position.y - (-1.25)) < 0.45 && Math.abs(item.mesh.position.x - playerJar.position.x) < 0.95) {
+              if (item.type === 'bad') {
+                score = Math.max(0, score - 2);
+              } else {
+                score += 1;
+              }
+              document.getElementById('hud-score').innerText = score;
+              gameScene.remove(item.mesh);
+              fallingItems.splice(i, 1);
+
+              if (score >= 10) {
+                endAchaarGame(true);
+                break;
+              }
+              continue;
+            }
+
+            if (item.mesh.position.y < -3.5) {
+              gameScene.remove(item.mesh);
+              fallingItems.splice(i, 1);
+            }
+          }
+        }
+        gameRenderer.render(gameScene, gameCamera);
+      }
+      animateGame();
+    }
+
+    function spawnIngredient() {
+      const roll = Math.random();
+      let mesh, type;
+      if (roll < 0.55) {
+        mesh = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.32, 1),
+          new THREE.MeshStandardMaterial({ color: 0x65A30D, roughness: 0.4 })
+        );
+        mesh.scale.set(1.2, 0.7, 0.8);
+        type = 'mango';
+      } else if (roll < 0.82) {
+        mesh = new THREE.Mesh(
+          new THREE.ConeGeometry(0.16, 0.65, 16),
+          new THREE.MeshStandardMaterial({ color: 0xDC2626, roughness: 0.35 })
+        );
+        type = 'chili';
+      } else {
+        mesh = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.28, 0),
+          new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 })
+        );
+        type = 'bad';
+      }
+      mesh.position.set((Math.random() - 0.5) * 6.8, 3.2, 0);
+      gameScene.add(mesh);
+      fallingItems.push({ mesh, type, speed: 0.065 + Math.random() * 0.035 });
+    }
+
+    window.startAchaarGame = function() {
+      if (localStorage.getItem(getTodayKey())) return;
+      fallingItems.forEach(it => gameScene.remove(it.mesh));
+      fallingItems = [];
+      score = 0;
+      timeLeft = 20;
+      document.getElementById('hud-score').innerText = '0';
+      document.getElementById('hud-time').innerText = '20';
+      document.getElementById('game-overlay').style.display = 'none';
+      gameRunning = true;
+
+      spawnTimer = setInterval(spawnIngredient, 520);
+      gameTimer = setInterval(() => {
+        timeLeft--;
+        document.getElementById('hud-time').innerText = timeLeft;
+        if (timeLeft <= 0) endAchaarGame(score >= 10);
+      }, 1000);
+    };
+
+    function endAchaarGame(won) {
+      gameRunning = false;
+      clearInterval(gameTimer);
+      clearInterval(spawnTimer);
+      const overlay = document.getElementById('game-overlay');
+      overlay.style.display = 'flex';
+
+      if (won) {
+        const code = 'TADKA10P-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+        localStorage.setItem(getTodayKey(), code);
+        document.getElementById('overlay-title').innerText = 'You Won ₹0.10 Instant Discount!';
+        document.getElementById('overlay-desc').innerText = 'Your barni is full of fresh sun-cured spices! One win per day unlocked.';
+        document.getElementById('start-game-btn').style.display = 'none';
+        unlockTenPaiseDiscount(code);
+      } else {
+        document.getElementById('overlay-title').innerText = 'Almost Full! Try Again';
+        document.getElementById('overlay-desc').innerText = `You caught ${score}/10 ingredients. Catch 10 before time runs out to unlock today's ₹0.10 discount!`;
+        document.getElementById('start-game-btn').innerText = 'Play Again';
+      }
+    }
+
+    bootAll();
+  </script>
+</body>
+</html>
